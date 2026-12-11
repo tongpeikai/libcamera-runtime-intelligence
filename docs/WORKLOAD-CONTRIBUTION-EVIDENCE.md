@@ -17,12 +17,13 @@ This report records only independent work in the current source snapshot and exc
 
 ## Counts and test evidence
 
-* v1.0.1 adds 3 C++ implementation/header files and extends the C++ smoke test; the independent C++ contribution is now 14 implementation/header files and 250+ lines by direct source count.
-* 6 Python unit tests passed in the latest run.
+* v1.0.2 changed 9 independent C++/test/CI paths in addition to the existing core; the independent C++ core is counted from tracked `runtime_intelligence/*.hpp` and `*.cpp` files, excluding upstream `src/`, `include/` and generated files. Reproducible commands: `git ls-files 'runtime_intelligence/*.hpp' 'runtime_intelligence/*.cpp' | Measure-Object -Line` on PowerShell, or `git ls-files ... | xargs wc -l` on Linux.
+* 8 Python unit tests passed in the latest run.
 * 1 C++ RequestLifecycle smoke test passed.
 * C++ Media Topology Doctor compiled with `g++ -std=c++17 -Wall -Wextra -Werror`.
 * RequestLifecycle compiled with the same warning policy.
 * Synthetic stress: 100,000 rounds, 200,000 events, 0.5 ms P50/P95/P99, 1,000 FPS model, 0 ms jitter.
+* v1.0.2 specifically verified fixed-ring capacity 0/2, DMA-BUF active-use rejection, odd-height NV12, YUYV/RGB24 exact sizing, invalid floating-point inputs, last-stage timeout reporting and terminal request constraints.
 * Invalid pixel format boundary raised `ValueError`.
 * Missing `/dev/media999` returned structured `WARNING` and `No such file or directory`.
 

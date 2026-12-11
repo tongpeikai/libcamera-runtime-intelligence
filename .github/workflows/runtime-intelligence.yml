@@ -27,6 +27,11 @@ jobs:
           g++ -std=c++17 -Wall -Wextra -Werror -fsanitize=address,undefined -fno-omit-frame-pointer \
             runtime_intelligence/*.cpp tests/cpp_core_smoke.cpp -o cpp-core-sanitize
           ASAN_OPTIONS=detect_leaks=1 ./cpp-core-sanitize
+      - name: Build Media Topology Doctor
+        run: |
+          g++ -std=c++17 -Wall -Wextra -Werror \
+            runtime_intelligence/cpp/media_topology_doctor.cpp -o media-topology-doctor
+          ./media-topology-doctor /dev/media0 || test $? -eq 2
       - name: Run Python tests
         run: PYTHONPATH=. python3 -m unittest discover -s tests -v
       - name: Run deterministic stress test

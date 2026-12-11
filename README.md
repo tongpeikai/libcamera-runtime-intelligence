@@ -49,8 +49,13 @@ g++ -std=c++17 -Wall -Wextra -Werror \
   runtime_intelligence/dmabuf_guard.cpp \
   runtime_intelligence/resource_advisor.cpp \
   runtime_intelligence/request_lifecycle.cpp \
+  runtime_intelligence/media_topology_backend.cpp \
   tests/cpp_core_smoke.cpp -o cpp-core-smoke
 ./cpp-core-smoke
+
+g++ -std=c++17 -Wall -Wextra -Werror \
+  runtime_intelligence/cpp/media_topology_doctor.cpp -o media-topology-doctor
+./media-topology-doctor /dev/media0  # requires a real Media Controller device
 
 PYTHONPATH=. python3 -m unittest discover -s tests -v
 PYTHONPATH=. python3 -m runtime_intelligence.stress --rounds 100000
@@ -69,7 +74,7 @@ ASAN_OPTIONS=detect_leaks=1 ./cpp-core-sanitize
 
 The recorded deterministic stress run processed **100,000 rounds and 200,000 events**. It reported a 1,000 FPS synthetic model, 0.5 ms P50/P95/P99 request latency and 0 ms interval jitter. These are analyzer/stress measurements, not physical sensor throughput.
 
-The latest software test run passed 6 Python tests, the C++ integration smoke test, the multithread recorder test, the ring-buffer overflow test, JSON Lines export, FD lifecycle checks, and ASan/UBSan execution. See [docs/FINAL-TEST-REPORT.md](docs/FINAL-TEST-REPORT.md) for the complete matrix and classifications.
+The v1.0.2 software test run passed 8 Python tests, the C++ integration smoke test, the multithread recorder test, fixed-ring-buffer boundary tests, JSON Lines export, FD lifecycle checks, standalone Doctor compilation, and ASan/UBSan execution. See [docs/FINAL-TEST-REPORT.md](docs/FINAL-TEST-REPORT.md) for the complete matrix and classifications.
 
 ## Hardware scope and limitations
 

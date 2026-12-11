@@ -18,30 +18,49 @@ static bool ioctl_retry(int fd, unsigned long request, void *arg)
 	return ret == 0;
 }
 
-static void json_string(const char *s)
+static void json_string(std::ostream &out, const char *s)
 {
-	std::cout << '"';
-	for (; *s; ++s) { if (*s == '"' || *s == '\\') std::cout << '\\'; std::cout << *s; }
-	std::cout << '"';
+	out << '"';
+	for (; *s; ++s) {
+		const unsigned char c = static_cast<unsigned char>(*s);
+		switch (c) {
+		case '"': case '\\': out << '\\' << c; break;
+		case '\n': out << "\\n"; break;
+		case '\r': out << "\\r"; break;
+		case '\t': out << "\\t"; break;
+		default:
+			if (c < 0x20)
+				out << "\\u00" << "0123456789abcdef"[(c >> 4) & 15]
+					<< "0123456789abcdef"[c & 15];
+			else
+				out << c;
+		}
+	}
+	out << '"';
 }
 
 static int inspect(const std::string &path)
 {
 	int fd = open(path.c_str(), O_RDONLY | O_NONBLOCK | O_CLOEXEC);
-	if (fd < 0) { std::cerr << "{\"status\":\"WARNING\",\"path\":"; json_string(path.c_str()); std::cerr << ",\"error\":\"" << std::strerror(errno) << "\"}\n"; return 2; }
+	if (fd < 0) { std::cerr << "{\"status\":\"WARNING\",\"path\":"; json_string(std::cerr, path.c_str()); std::cerr << ",\"error\":\"" << std::strerror(errno) << "\"}\n"; return 2; }
 	media_device_info info{};
-	if (!ioctl_retry(fd, MEDIA_IOC_DEVICE_INFO, &info)) { std::cerr << "{\"status\":\"WARNING\",\"path\":"; json_string(path.c_str()); std::cerr << ",\"error\":\"MEDIA_IOC_DEVICE_INFO: " << std::strerror(errno) << "\"}\n"; close(fd); return 2; }
-	std::cout << "{\"status\":\"PASS\",\"path\":"; json_string(path.c_str());
-	std::cout << ",\"driver\":"; json_string(info.driver); std::cout << ",\"model\":"; json_string(info.model);
+	if (!ioctl_retry(fd, MEDIA_IOC_DEVICE_INFO, &info)) { std::cerr << "{\"status\":\"WARNING\",\"path\":"; json_string(std::cerr, path.c_str()); std::cerr << ",\"error\":\"MEDIA_IOC_DEVICE_INFO: " << std::strerror(errno) << "\"}\n"; close(fd); return 2; }
+	std::cout << "{\"status\":\"PASS\",\"path\":"; json_string(std::cout, path.c_str());
+	std::cout << ",\"driver\":"; json_string(std::cout, info.driver); std::cout << ",\"model\":"; json_string(std::cout, info.model);
 	std::cout << ",\"entities\":[";
 	bool first_entity = true;
-	for (unsigned int id = 0; ; ++id) {
-		media_entity_desc e{}; e.id = id | MEDIA_ENT_ID_FLAG_NEXT;
+	unsigned int previous_id = 0;
+	bool first_entity_query = true;
+	for (;;) {
+		media_entity_desc e{};
+		e.id = (first_entity_query ? 0U : previous_id) | MEDIA_ENT_ID_FLAG_NEXT;
 		if (!ioctl_retry(fd, MEDIA_IOC_ENUM_ENTITIES, &e)) break;
+		previous_id = e.id;
+		first_entity_query = false;
 		if (!first_entity)
 			std::cout << ',';
 		first_entity = false;
-		std::cout << "{\"id\":" << e.id << ",\"name\":"; json_string(e.name);
+		std::cout << "{\"id\":" << e.id << ",\"name\":"; json_string(std::cout, e.name);
 		std::cout << ",\"pads\":" << e.pads << ",\"links\":" << e.links;
 		/* MEDIA_IOC_ENUM_LINKS returns the actual pads and links for this entity. */
 		std::vector<media_pad_desc> pads(e.pads);
