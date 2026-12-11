@@ -1,0 +1,25 @@
+name: Runtime Intelligence
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  software-tests:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install test tools
+        run: sudo apt-get update && sudo apt-get install -y g++
+      - name: Build and run C++ smoke test
+        run: |
+          g++ -std=c++17 -Wall -Wextra -Werror \
+            runtime_intelligence/event_recorder.cpp \
+            runtime_intelligence/pipeline_analyzer.cpp \
+            runtime_intelligence/dmabuf_guard.cpp \
+            runtime_intelligence/resource_advisor.cpp \
+            runtime_intelligence/request_lifecycle.cpp \
+            tests/cpp_core_smoke.cpp -o cpp-core-smoke
+          ./cpp-core-smoke
+      - name: Run Python tests
+        run: PYTHONPATH=. python3 -m unittest discover -s tests -v

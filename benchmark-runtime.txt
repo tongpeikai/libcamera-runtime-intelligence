@@ -1,0 +1,17 @@
+{
+  "requests_completed": 10000,
+  "fps_estimate": 1000.0,
+  "latency_ms": {
+    "p50": 0.5,
+    "p95": 0.5,
+    "p99": 0.5,
+    "max": 0.5
+  },
+  "frame_interval_ms": {
+    "mean": 1.0,
+    "jitter_stddev": 0.0
+  },
+  "events": 20000,
+  "rounds": 10000,
+  "mode": "synthetic deterministic lifecycle"
+}

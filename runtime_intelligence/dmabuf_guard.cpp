@@ -1,0 +1,3 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+#include "dmabuf_guard.hpp"
+namespace runtime_intelligence { void DmaBufGuard::register_buffer(int id, OwnedFd fd){std::lock_guard l(mutex_); if(buffers_.count(id))throw std::logic_error("duplicate buffer"); buffers_.emplace(id,std::move(fd)); uses_[id]=0;} void DmaBufGuard::use(int id){std::lock_guard l(mutex_);if(!buffers_.count(id))throw std::logic_error("unknown buffer");++uses_[id];} void DmaBufGuard::release(int id){std::lock_guard l(mutex_);auto it=buffers_.find(id);if(it==buffers_.end())throw std::logic_error("double release");buffers_.erase(it);} size_t DmaBufGuard::live()const{std::lock_guard l(mutex_);return buffers_.size();} }
