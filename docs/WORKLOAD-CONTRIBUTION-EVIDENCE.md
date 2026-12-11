@@ -17,13 +17,14 @@ This report records only independent work in the current source snapshot and exc
 
 ## Counts and test evidence
 
-* v1.0.2 changed 9 independent C++/test/CI paths in addition to the existing core; the independent C++ core is counted from tracked `runtime_intelligence/*.hpp` and `*.cpp` files, excluding upstream `src/`, `include/` and generated files. Reproducible commands: `git ls-files 'runtime_intelligence/*.hpp' 'runtime_intelligence/*.cpp' | Measure-Object -Line` on PowerShell, or `git ls-files ... | xargs wc -l` on Linux.
-* 8 Python unit tests passed in the latest run.
+* v1.0.3 candidate changes the independent C++/Python/test/CI paths in addition to the existing core; the independent C++ core is counted from tracked `runtime_intelligence/*.hpp` and `*.cpp` files, excluding upstream `src/`, `include/` and generated files. Reproducible commands: `git ls-files 'runtime_intelligence/*.hpp' 'runtime_intelligence/*.cpp' | ForEach-Object { (Get-Content $_).Count } | Measure-Object -Sum` on PowerShell, or `git ls-files 'runtime_intelligence/*.hpp' 'runtime_intelligence/*.cpp' | xargs wc -l` on Linux.
+* 9 Python unit tests passed in the latest run.
 * 1 C++ RequestLifecycle smoke test passed.
 * C++ Media Topology Doctor compiled with `g++ -std=c++17 -Wall -Wextra -Werror`.
 * RequestLifecycle compiled with the same warning policy.
 * Synthetic stress: 100,000 rounds, 200,000 events, 0.5 ms P50/P95/P99, 1,000 FPS model, 0 ms jitter.
 * v1.0.2 specifically verified fixed-ring capacity 0/2, DMA-BUF active-use rejection, odd-height NV12, YUYV/RGB24 exact sizing, invalid floating-point inputs, last-stage timeout reporting and terminal request constraints.
+* v1.0.3 candidate specifically verified explicit zero timestamps, frame-drop/failure/cancellation separation, queued-to-processing queue wait, enum-backed terminal states, and Doctor non-PASS error reporting.
 * Invalid pixel format boundary raised `ValueError`.
 * Missing `/dev/media999` returned structured `WARNING` and `No such file or directory`.
 

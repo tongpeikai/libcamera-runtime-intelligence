@@ -3,7 +3,7 @@ import json, re
 from .events import Event
 
 _LINE = re.compile(r"(?P<ts>\d+(?:\.\d+)?)\s+(?P<name>[\w:.]+).*?(?:request|req)[=: ](?P<id>[\w-]+)", re.I)
-_MAP = {'request_queued':'submitted','request_complete':'completed','buffer_queued':'buffer_submitted','buffer_complete':'buffer_returned','request_cancelled':'cancelled'}
+_MAP = {'request_queued':'queued','request_submitted':'submitted','request_complete':'completed','request_processing':'processing','buffer_queued':'buffer_submitted','buffer_complete':'buffer_returned','request_cancelled':'cancelled','request_failed':'failed','frame_dropped':'dropped'}
 def parse_trace(text):
     events=[]
     for line in text.splitlines():

@@ -49,12 +49,16 @@ static int inspect(const std::string &path)
 	std::cout << ",\"driver\":"; json_string(std::cout, info.driver); std::cout << ",\"model\":"; json_string(std::cout, info.model);
 	std::cout << ",\"entities\":[";
 	bool first_entity = true;
+	int topology_error = 0;
 	unsigned int previous_id = 0;
 	bool first_entity_query = true;
 	for (;;) {
 		media_entity_desc e{};
 		e.id = (first_entity_query ? 0U : previous_id) | MEDIA_ENT_ID_FLAG_NEXT;
-		if (!ioctl_retry(fd, MEDIA_IOC_ENUM_ENTITIES, &e)) break;
+		if (!ioctl_retry(fd, MEDIA_IOC_ENUM_ENTITIES, &e)) {
+			if (errno != EINVAL) topology_error = errno;
+			break;
+		}
 		previous_id = e.id;
 		first_entity_query = false;
 		if (!first_entity)
@@ -72,10 +76,22 @@ static int inspect(const std::string &path)
 			std::cout << "],\"links\":[";
 			for (unsigned int i = 0; i < e.links; ++i) { if (i) std::cout << ','; std::cout << "{\"source_entity\":" << le.links[i].source.entity << ",\"source_pad\":" << le.links[i].source.index << ",\"sink_entity\":" << le.links[i].sink.entity << ",\"sink_pad\":" << le.links[i].sink.index << ",\"flags\":" << le.links[i].flags << ",\"enabled\":" << ((le.links[i].flags & MEDIA_LNK_FL_ENABLED) ? "true" : "false") << "}"; }
 			std::cout << "]}";
+		} else if (!topology_error) {
+			topology_error = errno;
+			std::cout << ",\"topology_error\":\"MEDIA_IOC_ENUM_LINKS: ";
+			json_string(std::cout, std::strerror(topology_error));
+			std::cout << '"';
 		}
 		std::cout << "}";
 	}
-	std::cout << "]}" << std::endl; close(fd); return 0;
+	if (topology_error) {
+		std::cout << ",\"error\":\"topology ioctl failed: ";
+		json_string(std::cout, std::strerror(topology_error));
+		std::cout << '"';
+	}
+	std::cout << "]}" << std::endl;
+	close(fd);
+	return topology_error ? 2 : 0;
 }
 
 int main(int argc, char **argv)

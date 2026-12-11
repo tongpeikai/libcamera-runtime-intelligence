@@ -5,13 +5,14 @@
 #include <string>
 #include <vector>
 #include <ostream>
+#include <optional>
 namespace runtime_intelligence {
-enum class EventType { RequestSubmitted, RequestQueued, BufferSubmitted, BufferReturned, RequestCompleted, RequestCancelled, RequestFailed, Error };
+enum class EventType { RequestSubmitted, RequestQueued, RequestProcessing, BufferSubmitted, BufferReturned, RequestCompleted, RequestCancelled, RequestFailed, FrameDropped, Error };
 struct RuntimeEvent { uint64_t sequence{}, timestamp_ns{}; EventType type{}; std::string request_id, buffer_id, stage, status; };
 class EventRecorder {
 public:
  explicit EventRecorder(size_t capacity = 4096) : capacity_(capacity), events_(capacity) {}
- uint64_t record(EventType type, std::string request = {}, std::string buffer = {}, std::string stage = {}, std::string status = {}, uint64_t timestamp_ns = 0);
+ uint64_t record(EventType type, std::string request = {}, std::string buffer = {}, std::string stage = {}, std::string status = {}, std::optional<uint64_t> timestamp_ns = std::nullopt);
  std::vector<RuntimeEvent> snapshot() const;
  void write_json_lines(std::ostream &out) const;
  size_t lost_events() const { std::lock_guard l(mutex_); return lost_events_; }

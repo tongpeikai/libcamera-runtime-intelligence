@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 #include "dmabuf_guard.hpp"
+#include <fcntl.h>
 namespace runtime_intelligence {
 void DmaBufGuard::register_buffer(int id, OwnedFd fd) {
  std::lock_guard lock(mutex_);
- if (fd.get() < 0) throw std::invalid_argument("invalid DMA-BUF fd");
+ if (fd.get() < 0 || ::fcntl(fd.get(), F_GETFD) == -1) throw std::invalid_argument("invalid DMA-BUF fd");
  if (buffers_.count(id)) throw std::logic_error("duplicate buffer");
  buffers_.emplace(id, std::move(fd));
  uses_[id] = {};

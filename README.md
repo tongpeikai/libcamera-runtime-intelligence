@@ -14,7 +14,7 @@ Camera failures are often temporal rather than immediately visible: a request wa
 |---|---|---|
 | Runtime Event Recorder | Correlating asynchronous camera activity | C++17 mutex-protected bounded ring buffer, monotonic timestamps, sequence IDs, overflow accounting and JSON Lines export |
 | Request Lifecycle & Watchdog | Finding stuck, cancelled or invalid requests | C++ state machine with terminal-state guards and timeout queries, plus Python diagnostic reports |
-| Pipeline Performance Analyzer | Measuring latency and frame timing | C++ event correlation with P50/P95/P99, FPS, queue wait, interval and jitter statistics; Python replay/report compatibility |
+| Pipeline Performance Analyzer | Separating completed, dropped, cancelled, failed and incomplete requests | C++/Python event correlation with explicit `FrameDropped`, P50/P95/P99, FPS, queue wait from queued-to-processing, interval and jitter statistics |
 | DMA-BUF Lifecycle Guard | Detecting application-side ownership errors | C++ RAII FD wrapper, move semantics, registration/use/release validation; it does not infer physical memory from FD counts |
 | Media Topology Doctor | Diagnosing Linux camera graph configuration | Real Linux `open`, `close`, `ioctl`, Media Controller `MEDIA_IOC_*` enumeration and enabled-link reporting |
 | Multi-Camera Resource Budget Advisor | Catching memory and bandwidth overcommit | C++ NV12/YUYV/RGB24 layout-aware estimates and Python configuration/report tooling |
@@ -74,7 +74,7 @@ ASAN_OPTIONS=detect_leaks=1 ./cpp-core-sanitize
 
 The recorded deterministic stress run processed **100,000 rounds and 200,000 events**. It reported a 1,000 FPS synthetic model, 0.5 ms P50/P95/P99 request latency and 0 ms interval jitter. These are analyzer/stress measurements, not physical sensor throughput.
 
-The v1.0.2 software test run passed 8 Python tests, the C++ integration smoke test, the multithread recorder test, fixed-ring-buffer boundary tests, JSON Lines export, FD lifecycle checks, standalone Doctor compilation, and ASan/UBSan execution. See [docs/FINAL-TEST-REPORT.md](docs/FINAL-TEST-REPORT.md) for the complete matrix and classifications.
+The v1.0.3 candidate software test run passed 9 Python tests, the C++ integration smoke test, the multithread recorder test, fixed-ring-buffer boundary tests, JSON Lines export, FD lifecycle checks, standalone Doctor compilation, and ASan/UBSan execution. See [docs/FINAL-TEST-REPORT.md](docs/FINAL-TEST-REPORT.md) for the complete matrix and classifications.
 
 ## Hardware scope and limitations
 
@@ -92,6 +92,6 @@ src/, include/, test/       Upstream libcamera source and tests
 LICENSES/                   Upstream and third-party license texts
 ```
 
-The v1.0.1 quality release also validates odd-size NV12 layout, exact YUYV/RGB24 sizing, checked resource arithmetic, injectable topology enumeration, zero/duplicate timestamp handling, terminal request states and DMA-BUF statistics cleanup.
+The v1.0.2 quality release validates odd-size NV12 layout, exact YUYV/RGB24 sizing, checked resource arithmetic, injectable topology enumeration, terminal request states and DMA-BUF statistics cleanup. The v1.0.3 candidate additionally preserves explicit timestamp zero, uses enum-backed request states, separates frame drops from failures and cancellations, and reports topology ioctl failures instead of returning a false PASS.
 
 See [docs/runtime-intelligence.md](docs/runtime-intelligence.md), [docs/architecture.md](docs/architecture.md), [docs/FINAL-TEST-REPORT.md](docs/FINAL-TEST-REPORT.md), [docs/WORKLOAD-CONTRIBUTION-EVIDENCE.md](docs/WORKLOAD-CONTRIBUTION-EVIDENCE.md), [docs/HARDWARE-VALIDATION-GUIDE.md](docs/HARDWARE-VALIDATION-GUIDE.md), and [CHANGELOG-runtime-intelligence.md](CHANGELOG-runtime-intelligence.md).
