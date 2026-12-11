@@ -8,7 +8,7 @@
 
 namespace runtime_intelligence {
 enum class RequestState { Submitted, Queued, Processing, Completed, Cancelled, Failed };
-struct RequestDiagnostic { std::string id, state, last_stage; uint64_t submitted_ns{}, completed_ns{}; };
+struct RequestDiagnostic { std::string id, state, last_stage; uint64_t submitted_ns{}, completed_ns{}, last_stage_ns{}; bool terminal{}; };
 class RequestLifecycle {
 public:
 	bool submitted(const std::string &id, uint64_t timestamp_ns, std::string stage = "queued");

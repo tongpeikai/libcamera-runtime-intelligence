@@ -19,7 +19,15 @@ jobs:
             runtime_intelligence/dmabuf_guard.cpp \
             runtime_intelligence/resource_advisor.cpp \
             runtime_intelligence/request_lifecycle.cpp \
+            runtime_intelligence/media_topology_backend.cpp \
             tests/cpp_core_smoke.cpp -o cpp-core-smoke
           ./cpp-core-smoke
+      - name: Run sanitizer smoke test
+        run: |
+          g++ -std=c++17 -Wall -Wextra -Werror -fsanitize=address,undefined -fno-omit-frame-pointer \
+            runtime_intelligence/*.cpp tests/cpp_core_smoke.cpp -o cpp-core-sanitize
+          ASAN_OPTIONS=detect_leaks=1 ./cpp-core-sanitize
       - name: Run Python tests
         run: PYTHONPATH=. python3 -m unittest discover -s tests -v
+      - name: Run deterministic stress test
+        run: PYTHONPATH=. python3 -m runtime_intelligence.stress --rounds 100000

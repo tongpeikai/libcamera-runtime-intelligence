@@ -1,6 +1,6 @@
 # Final Test Report
 
-Date: 2026-12-11 (Asia/Shanghai)
+Date: 2026-12-11 (Asia/Shanghai), release candidate v1.0.1
 
 ## Environment
 
@@ -10,9 +10,12 @@ Tests ran in WSL2 Ubuntu 24.04. Compiler: `g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 
 
 | Area | Status | Actual evidence |
 |---|---|---|
-| C++ core independent build | PASS | Six C++ sources plus smoke test compiled with C++17, `-Wall -Wextra -Werror` |
+| C++ core independent build | PASS | Seven C++ implementation sources plus smoke test compiled with C++17, `-Wall -Wextra -Werror` |
 | Media topology doctor compile | PASS | Linux `media.h`/`ioctl` implementation compiled with strict warnings |
 | Python unit tests | PASS | 6 passed, 0 failed |
+| Pixel-format exact layout tests | PASS | NV12 odd height, YUYV and RGB24 stride/frame/pool calculations |
+| Resource input validation | PASS | NaN FPS and checked arithmetic paths |
+| ioctl mock topology test | PASS | Injected entity backend, normal EINVAL termination and duplicate protection |
 | C++ module integration smoke | PASS | Event recorder + lifecycle + analyzer + DMA-BUF RAII + advisor executable passed |
 | Multithread test | PASS | 4 threads × 1,000 event records; 4,000 retained, 0 lost |
 | Request state machine | PASS | Duplicate submit, progress, complete, repeated complete, cleanup assertions passed |
@@ -28,7 +31,7 @@ Tests ran in WSL2 Ubuntu 24.04. Compiler: `g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 
 
 ## Module coverage
 
-* Media Topology Doctor: real Linux `open`, `close`, `ioctl`, `MEDIA_IOC_DEVICE_INFO`, `MEDIA_IOC_ENUM_ENTITIES`, and `MEDIA_IOC_ENUM_LINKS` code is present. Mock/real ioctl backend injection was not added; missing-device error handling was executed against `/dev/media999`.
+* Media Topology Doctor: real Linux `open`, `close`, `ioctl`, `MEDIA_IOC_DEVICE_INFO`, `MEDIA_IOC_ENUM_ENTITIES`, and `MEDIA_IOC_ENUM_LINKS` code is present. Entity enumeration also has an injectable backend with mock termination and duplicate protection tests.
 * RequestLifecycle: submit, progress, complete, cancel, fail, timeout query and finished-record cleanup are covered by C++ smoke assertions.
 * EventRecorder: monotonic timestamp, sequence number, bounded capacity, overflow counter, mutex protection and JSON Lines export are covered.
 * Pipeline analyzer: request correlation, duration percentiles, frame interval, FPS, jitter, queue wait and cancelled-frame counting are implemented and exercised.
@@ -42,6 +45,8 @@ Tests ran in WSL2 Ubuntu 24.04. Compiler: `g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 
 3. Earlier Python timestamp handling incorrectly treated timestamp zero as missing; it now checks `None` explicitly.
 4. Request lifecycle previously allowed duplicate submission and terminal-state mutation; explicit state guards now reject those transitions.
 5. C++ event recorder initially had no export surface; JSON Lines export was added and tested.
+6. v1.0.1 corrected YUYV/RGB24 double multiplication, odd-height NV12 sizing, finite-FPS validation and checked arithmetic.
+7. v1.0.1 added injectable topology enumeration and fixed zero-timestamp, duplicate-event, terminal-state and DMA-BUF statistics edge cases.
 
 ## Final conclusion
 

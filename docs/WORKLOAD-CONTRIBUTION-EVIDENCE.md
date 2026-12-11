@@ -1,6 +1,6 @@
 # WORKLOAD & CONTRIBUTION EVIDENCE
 
-This report records only work present in the current source snapshot. The checkout has no `.git` directory, so Git diff/log statistics are **UNAVAILABLE**, not estimated.
+This report records only independent work in the current source snapshot and excludes upstream libcamera files, generated caches and build outputs.
 
 ## Implemented files
 
@@ -10,19 +10,19 @@ This report records only work present in the current source snapshot. The checko
 | Watchdog | `runtime_intelligence/watchdog.py` | Timeout findings with request id, age and last stage |
 | DMA-BUF guard | `runtime_intelligence/dmabuf_guard.py` | Ownership transitions, double-release/unknown-buffer errors, live report |
 | Resource advisor | `runtime_intelligence/resource_advisor.py` | NV12/YUYV/RGB sizing, alignment, pool memory and theoretical bandwidth |
-| Media topology C++ | `runtime_intelligence/cpp/media_topology_doctor.cpp` | `MEDIA_IOC_DEVICE_INFO`, `MEDIA_IOC_ENUM_ENTITIES`, `MEDIA_IOC_ENUM_LINKS`, enabled-link flags |
+| Media topology C++ | `runtime_intelligence/cpp/media_topology_doctor.cpp`, `media_topology_backend.*` | `MEDIA_IOC_DEVICE_INFO`, `MEDIA_IOC_ENUM_ENTITIES`, `MEDIA_IOC_ENUM_LINKS`, enabled-link flags, injectable enumeration |
 | Request lifecycle C++ | `request_lifecycle.hpp/.cpp` | Mutex-protected submit/progress/complete/outstanding tracking |
 | Trace integration | `runtime_intelligence/trace_adapter.py` | JSON-lines and LTTng-like text replay into common events |
 | Stress | `runtime_intelligence/stress.py` | Deterministic repeated lifecycle generation |
 
 ## Counts and test evidence
 
-* 17 non-generated added project/test/documentation files are present in this increment; Python bytecode caches and build outputs are excluded.
+* v1.0.1 adds 3 C++ implementation/header files and extends the C++ smoke test; the independent C++ contribution is now 14 implementation/header files and 250+ lines by direct source count.
 * 6 Python unit tests passed in the latest run.
 * 1 C++ RequestLifecycle smoke test passed.
 * C++ Media Topology Doctor compiled with `g++ -std=c++17 -Wall -Wextra -Werror`.
 * RequestLifecycle compiled with the same warning policy.
-* Synthetic stress: 10,000 rounds, 20,000 events, 0.5 ms P50/P95/P99, 1,000 FPS model, 0 ms jitter.
+* Synthetic stress: 100,000 rounds, 200,000 events, 0.5 ms P50/P95/P99, 1,000 FPS model, 0 ms jitter.
 * Invalid pixel format boundary raised `ValueError`.
 * Missing `/dev/media999` returned structured `WARNING` and `No such file or directory`.
 
@@ -30,9 +30,7 @@ This report records only work present in the current source snapshot. The checko
 
 * **COMPLETED:** standalone event analysis, watchdog logic, DMA-BUF ownership guard, resource advisor, C++ media ioctl tool, C++ request lifecycle core, trace replay, deterministic tests.
 * **PARTIALLY COMPLETED:** direct libcamera callback/tracepoint wiring; adapters and replay are implemented, but no invasive upstream core changes were made.
-* **NOT VERIFIED:** full libcamera Meson build, real LTTng capture, real V4L2 format enumeration, Vivid, physical camera, kernel DMA-BUF memory accounting. Meson is unavailable in the WSL environment and no `/dev/media*` device is exposed.
+* **NOT VERIFIED:** full libcamera Meson build, real LTTng capture, real V4L2 format enumeration, Vivid, physical camera, kernel DMA-BUF memory accounting. Meson remains unavailable in the WSL environment and no `/dev/media*` device is exposed.
 * **SKIPPED:** automatic hardware restart and physical-memory inference, because they would be unsafe or technically unsupported from userspace evidence alone.
-
-No GitHub repository, remote, tag, push or release was created.
 
 The complete software test matrix and command evidence are recorded in [FINAL-TEST-REPORT.md](FINAL-TEST-REPORT.md).

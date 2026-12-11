@@ -87,4 +87,6 @@ src/, include/, test/       Upstream libcamera source and tests
 LICENSES/                   Upstream and third-party license texts
 ```
 
-See [docs/runtime-intelligence.md](docs/runtime-intelligence.md), [docs/architecture.md](docs/architecture.md), [docs/FINAL-TEST-REPORT.md](docs/FINAL-TEST-REPORT.md), [docs/WORKLOAD-CONTRIBUTION-EVIDENCE.md](docs/WORKLOAD-CONTRIBUTION-EVIDENCE.md), and [CHANGELOG-runtime-intelligence.md](CHANGELOG-runtime-intelligence.md).
+The v1.0.1 quality release also validates odd-size NV12 layout, exact YUYV/RGB24 sizing, checked resource arithmetic, injectable topology enumeration, zero/duplicate timestamp handling, terminal request states and DMA-BUF statistics cleanup.
+
+See [docs/runtime-intelligence.md](docs/runtime-intelligence.md), [docs/architecture.md](docs/architecture.md), [docs/FINAL-TEST-REPORT.md](docs/FINAL-TEST-REPORT.md), [docs/WORKLOAD-CONTRIBUTION-EVIDENCE.md](docs/WORKLOAD-CONTRIBUTION-EVIDENCE.md), [docs/HARDWARE-VALIDATION-GUIDE.md](docs/HARDWARE-VALIDATION-GUIDE.md), and [CHANGELOG-runtime-intelligence.md](CHANGELOG-runtime-intelligence.md).
